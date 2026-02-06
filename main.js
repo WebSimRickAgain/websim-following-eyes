@@ -82,11 +82,19 @@ function getTearDuctPositions() {
     const leftRect = leftEye.getBoundingClientRect();
     const rightRect = rightEye.getBoundingClientRect();
     
-    // Tear ducts are at the inner corners (medial canthus)
+    // Tears spawn from outer edges
     return [
-        { x: leftRect.right - leftRect.width * 0.15, y: leftRect.top + leftRect.height * 0.5 },
-        { x: rightRect.left + rightRect.width * 0.15, y: rightRect.top + rightRect.height * 0.5 }
+        { x: leftRect.left + leftRect.width * 0.1, y: leftRect.top + leftRect.height * 0.5 },
+        { x: rightRect.right - rightRect.width * 0.1, y: rightRect.top + rightRect.height * 0.5 }
     ];
+}
+
+function updateEyeOpacity() {
+    const maxTears = 200;
+    const opacity = Math.max(0.3, 1 - (tears.length / maxTears));
+    eyes.forEach(eye => {
+        eye.style.opacity = opacity;
+    });
 }
 
 function spawnTears() {
@@ -101,6 +109,8 @@ function spawnTears() {
             ));
         }
     });
+    
+    updateEyeOpacity();
 }
 
 function animateTears() {

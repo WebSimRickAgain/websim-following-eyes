@@ -37,15 +37,16 @@ body {
 
 .eye {
     width: var(--eye-size);
-    height: var(--eye-size);
+    height: calc(var(--eye-size) * 0.8);
     background-color: var(--eye-bg);
-    border-radius: 50%;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
     position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1), inset 0 0 10px rgba(0,0,0,0.05);
     overflow: hidden;
+    transition: opacity 0.3s ease;
 }
 
 .pupil {
