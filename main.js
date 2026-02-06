@@ -89,14 +89,6 @@ function getTearDuctPositions() {
     ];
 }
 
-function updateEyeOpacity() {
-    const maxTears = 200;
-    const opacity = Math.max(0.3, 1 - (tears.length / maxTears));
-    eyes.forEach(eye => {
-        eye.style.opacity = opacity;
-    });
-}
-
 function spawnTears() {
     const positions = getTearDuctPositions();
     
@@ -109,8 +101,6 @@ function spawnTears() {
             ));
         }
     });
-    
-    updateEyeOpacity();
 }
 
 function animateTears() {
