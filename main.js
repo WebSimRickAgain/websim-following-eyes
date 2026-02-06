@@ -1,134 +1,36 @@
 const eyes = document.querySelectorAll('.eye');
 const pupils = document.querySelectorAll('.pupil');
+const mouth = document.querySelector('.mouth');
+const head = document.querySelector('.head');
 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
 
 let blinkBuffer = null;
+let currentExpression = 'neutral';
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
 
-// Tears particle system
-const canvas = document.getElementById('tears-canvas');
-const ctx = canvas.getContext('2d');
-const tears = [];
+const expressions = {
+    neutral: { eyelidHeight: 0, mouthShape: 'small', mouthCurve: 0 },
+    happy: { eyelidHeight: 30, mouthShape: 'wide', mouthCurve: 30 },
+    surprised: { eyelidHeight: -20, mouthShape: 'circle', mouthCurve: 0 },
+    sleepy: { eyelidHeight: 50, mouthShape: 'small', mouthCurve: -10 },
+    curious: { eyelidHeight: 10, mouthShape: 'small', mouthCurve: 5 }
+};
 
-class Tear {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.vx = (Math.random() - 0.5) * 0.2; // Less horizontal movement
-        this.vy = 0;
-        this.size = 2 + Math.random() * 3;
-        this.opacity = 0.6 + Math.random() * 0.4;
-        this.gravity = 0.3 + Math.random() * 0.2;
-        this.life = 1;
-        this.decay = 0.0005 + Math.random() * 0.001; // Slower decay for longer trails
-    }
+function setExpression(expr) {
+    currentExpression = expr;
+    const settings = expressions[expr];
     
-    update() {
-        this.vy += this.gravity;
-        this.vy *= 0.99; // air resistance
-        this.x += this.vx;
-        this.y += this.vy;
-        this.life -= this.decay;
-        
-        // Slight horizontal oscillation
-        this.vx += (Math.random() - 0.5) * 0.1;
-        this.vx *= 0.95;
-    }
-    
-    draw() {
-        ctx.save();
-        
-        // Main droplet
-        const gradient = ctx.createRadialGradient(
-            this.x, this.y, 0,
-            this.x, this.y, this.size
-        );
-        gradient.addColorStop(0, `rgba(180, 200, 230, ${this.opacity * this.life * 0.8})`);
-        gradient.addColorStop(0.5, `rgba(140, 170, 210, ${this.opacity * this.life * 0.5})`);
-        gradient.addColorStop(1, `rgba(100, 140, 190, ${this.opacity * this.life * 0.2})`);
-        
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Highlight
-        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * this.life * 0.6})`;
-        ctx.beginPath();
-        ctx.arc(this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.3, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Wall drip trail - vertical streak
-        ctx.strokeStyle = `rgba(150, 180, 220, ${this.opacity * this.life * 0.15})`;
-        ctx.lineWidth = this.size * 0.4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(this.x, this.y - this.size);
-        ctx.lineTo(this.x, this.y + this.size * 3);
-        ctx.stroke();
-        
-        ctx.restore();
-    }
-}
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-
-function getTearDuctPositions() {
-    const leftEye = document.getElementById('left-eye');
-    const rightEye = document.getElementById('right-eye');
-    
-    const leftRect = leftEye.getBoundingClientRect();
-    const rightRect = rightEye.getBoundingClientRect();
-    
-    // Tears spawn from outer edges
-    return [
-        { x: leftRect.left + leftRect.width * 0.1, y: leftRect.top + leftRect.height * 0.5 },
-        { x: rightRect.right - rightRect.width * 0.1, y: rightRect.top + rightRect.height * 0.5 }
-    ];
-}
-
-function spawnTears() {
-    const positions = getTearDuctPositions();
-    
-    // Spawn tears from each eye
-    positions.forEach(pos => {
-        if (Math.random() < 0.3) { // 30% chance per frame
-            tears.push(new Tear(
-                pos.x + (Math.random() - 0.5) * 5,
-                pos.y + (Math.random() - 0.5) * 5
-            ));
-        }
+    // Update eyelids
+    eyes.forEach(eye => {
+        const eyelid = eye.querySelector('.eyelid');
+        eyelid.style.transform = `translateY(${settings.eyelidHeight}%)`;
     });
+    
+    // Update mouth
+    mouth.className = 'mouth ' + settings.mouthShape;
+    mouth.style.setProperty('--curve', settings.mouthCurve + 'px');
 }
-
-function animateTears() {
-    // Fade effect instead of clearing - creates drip trails
-    ctx.fillStyle = 'rgba(240, 240, 240, 0.02)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Spawn new tears
-    spawnTears();
-    
-    // Update and draw tears
-    for (let i = tears.length - 1; i >= 0; i--) {
-        const tear = tears[i];
-        tear.update();
-        tear.draw();
-        
-        // Remove dead tears or those that fell off screen
-        if (tear.life <= 0 || tear.y > canvas.height) {
-            tears.splice(i, 1);
-        }
-    }
-    
-    requestAnimationFrame(animateTears);
-}
-
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-animateTears();
 
 // Load blink sound
 async function loadBlinkSound() {
@@ -153,6 +55,9 @@ function playBlinkSound() {
 }
 
 function updateEyes(x, y) {
+    mouseX = x;
+    mouseY = y;
+    
     eyes.forEach((eye, index) => {
         const pupil = pupils[index];
         const rect = eye.getBoundingClientRect();
@@ -170,22 +75,43 @@ function updateEyes(x, y) {
         const dist = Math.sqrt(dx * dx + dy * dy);
         
         // Limit pupil movement to stay inside eyeball
-        // Max distance is (eye radius - pupil radius)
         const maxDist = (rect.width / 2) - (pupil.offsetWidth / 2) - 5;
-        const moveDist = Math.min(dist / 5, maxDist); // sensitivity divisor
+        const moveDist = Math.min(dist / 5, maxDist);
         
         const moveX = Math.cos(angle) * moveDist;
         const moveY = Math.sin(angle) * moveDist;
         
         pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
     });
+    
+    // React to mouse position
+    const headRect = head.getBoundingClientRect();
+    const headCenterX = headRect.left + headRect.width / 2;
+    const headCenterY = headRect.top + headRect.height / 2;
+    
+    const distFromCenter = Math.sqrt(
+        Math.pow(x - headCenterX, 2) + Math.pow(y - headCenterY, 2)
+    );
+    
+    // Change expression based on proximity
+    if (distFromCenter < 150) {
+        if (currentExpression !== 'surprised') {
+            setExpression('surprised');
+        }
+    } else if (y < headCenterY - 100) {
+        if (currentExpression !== 'curious') {
+            setExpression('curious');
+        }
+    } else if (currentExpression === 'surprised' || currentExpression === 'curious') {
+        setExpression('neutral');
+    }
 }
 
-function triggerBlink() {
+function triggerBlink(type = 'normal') {
     eyes.forEach(eye => {
-        eye.classList.remove('blinking');
-        void eye.offsetWidth; // trigger reflow
-        eye.classList.add('blinking');
+        eye.classList.remove('blinking', 'slow-blink', 'squint');
+        void eye.offsetWidth;
+        eye.classList.add(type === 'slow' ? 'slow-blink' : type === 'squint' ? 'squint' : 'blinking');
     });
     playBlinkSound();
 }
@@ -210,24 +136,47 @@ window.addEventListener('touchmove', (e) => {
     e.preventDefault();
 }, { passive: false });
 
-window.addEventListener('click', () => {
+window.addEventListener('click', (e) => {
+    const expressions = ['happy', 'surprised', 'sleepy', 'curious'];
+    const randomExpr = expressions[Math.floor(Math.random() * expressions.length)];
+    setExpression(randomExpr);
     triggerBlink();
+    
+    setTimeout(() => setExpression('neutral'), 1500);
 });
 
-// Automatic random blinking
+// Automatic random blinking with variety
 function scheduleBlink() {
     const delay = 2000 + Math.random() * 5000;
     setTimeout(() => {
-        triggerBlink();
+        const rand = Math.random();
+        if (rand < 0.7) {
+            triggerBlink('normal');
+        } else if (rand < 0.9) {
+            triggerBlink('slow');
+        } else {
+            triggerBlink('squint');
+        }
         scheduleBlink();
+    }, delay);
+}
+
+// Idle expression changes
+function scheduleExpressionChange() {
+    const delay = 5000 + Math.random() * 10000;
+    setTimeout(() => {
+        if (Math.random() < 0.3) {
+            const exprs = ['sleepy', 'curious', 'happy'];
+            const expr = exprs[Math.floor(Math.random() * exprs.length)];
+            setExpression(expr);
+            setTimeout(() => setExpression('neutral'), 2000);
+        }
+        scheduleExpressionChange();
     }, delay);
 }
 
 // Initial state
 loadBlinkSound();
 scheduleBlink();
-
-// Handle resizing
-window.addEventListener('resize', () => {
-    // Reset positions if needed
-});
+scheduleExpressionChange();
+setExpression('neutral');
