@@ -439,13 +439,9 @@ function organicMovement() {
         // Subtle eyebrow movements
         if (currentEmotion === 'neutral' && !isThinking) {
             const eyebrowWiggle = Math.sin(time / 4) * 2;
-            const leftMatch = leftEyebrow.style.transform.match(/-?\d+/);
-            const currentLeft = leftMatch ? parseFloat(leftMatch[0]) : -5;
-            const rightMatch = rightEyebrow.style.transform.match(/-?\d+/);
-            const currentRight = rightMatch ? parseFloat(rightMatch[0]) : 5;
             
-            leftEyebrow.style.transform = `rotate(${currentLeft + eyebrowWiggle}deg) translateY(0px)`;
-            rightEyebrow.style.transform = `rotate(${currentRight - eyebrowWiggle}deg) translateY(0px)`;
+            leftEyebrow.style.transform = `rotate(${-5 + eyebrowWiggle}deg) translateY(0px)`;
+            rightEyebrow.style.transform = `rotate(${5 - eyebrowWiggle}deg) translateY(0px)`;
         }
     }
     requestAnimationFrame(organicMovement);
