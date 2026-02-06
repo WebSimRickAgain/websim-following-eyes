@@ -13,13 +13,13 @@ class Tear {
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vx = (Math.random() - 0.5) * 0.2; // Less horizontal movement
         this.vy = 0;
         this.size = 2 + Math.random() * 3;
         this.opacity = 0.6 + Math.random() * 0.4;
         this.gravity = 0.3 + Math.random() * 0.2;
         this.life = 1;
-        this.decay = 0.002 + Math.random() * 0.003;
+        this.decay = 0.0005 + Math.random() * 0.001; // Slower decay for longer trails
     }
     
     update() {
@@ -42,9 +42,9 @@ class Tear {
             this.x, this.y, 0,
             this.x, this.y, this.size
         );
-        gradient.addColorStop(0, `rgba(200, 220, 255, ${this.opacity * this.life})`);
-        gradient.addColorStop(0.5, `rgba(150, 180, 255, ${this.opacity * this.life * 0.6})`);
-        gradient.addColorStop(1, `rgba(100, 150, 255, ${this.opacity * this.life * 0.2})`);
+        gradient.addColorStop(0, `rgba(180, 200, 230, ${this.opacity * this.life * 0.8})`);
+        gradient.addColorStop(0.5, `rgba(140, 170, 210, ${this.opacity * this.life * 0.5})`);
+        gradient.addColorStop(1, `rgba(100, 140, 190, ${this.opacity * this.life * 0.2})`);
         
         ctx.fillStyle = gradient;
         ctx.beginPath();
@@ -52,21 +52,19 @@ class Tear {
         ctx.fill();
         
         // Highlight
-        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * this.life * 0.8})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * this.life * 0.6})`;
         ctx.beginPath();
-        ctx.arc(this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.4, 0, Math.PI * 2);
+        ctx.arc(this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.3, 0, Math.PI * 2);
         ctx.fill();
         
-        // Trailing streak when moving fast
-        if (this.vy > 2) {
-            ctx.strokeStyle = `rgba(150, 180, 255, ${this.opacity * this.life * 0.3})`;
-            ctx.lineWidth = this.size * 0.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(this.x, this.y - this.vy * 2);
-            ctx.lineTo(this.x, this.y);
-            ctx.stroke();
-        }
+        // Wall drip trail - vertical streak
+        ctx.strokeStyle = `rgba(150, 180, 220, ${this.opacity * this.life * 0.15})`;
+        ctx.lineWidth = this.size * 0.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y - this.size);
+        ctx.lineTo(this.x, this.y + this.size * 3);
+        ctx.stroke();
         
         ctx.restore();
     }
@@ -106,7 +104,9 @@ function spawnTears() {
 }
 
 function animateTears() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Fade effect instead of clearing - creates drip trails
+    ctx.fillStyle = 'rgba(240, 240, 240, 0.02)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Spawn new tears
     spawnTears();
