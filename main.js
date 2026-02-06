@@ -4,6 +4,132 @@ const audioContext = new (window.AudioContext || window.webkitAudioContext)();
 
 let blinkBuffer = null;
 
+// Tears particle system
+const canvas = document.getElementById('tears-canvas');
+const ctx = canvas.getContext('2d');
+const tears = [];
+
+class Tear {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = 0;
+        this.size = 2 + Math.random() * 3;
+        this.opacity = 0.6 + Math.random() * 0.4;
+        this.gravity = 0.3 + Math.random() * 0.2;
+        this.life = 1;
+        this.decay = 0.002 + Math.random() * 0.003;
+    }
+    
+    update() {
+        this.vy += this.gravity;
+        this.vy *= 0.99; // air resistance
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= this.decay;
+        
+        // Slight horizontal oscillation
+        this.vx += (Math.random() - 0.5) * 0.1;
+        this.vx *= 0.95;
+    }
+    
+    draw() {
+        ctx.save();
+        
+        // Main droplet
+        const gradient = ctx.createRadialGradient(
+            this.x, this.y, 0,
+            this.x, this.y, this.size
+        );
+        gradient.addColorStop(0, `rgba(200, 220, 255, ${this.opacity * this.life})`);
+        gradient.addColorStop(0.5, `rgba(150, 180, 255, ${this.opacity * this.life * 0.6})`);
+        gradient.addColorStop(1, `rgba(100, 150, 255, ${this.opacity * this.life * 0.2})`);
+        
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Highlight
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * this.life * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Trailing streak when moving fast
+        if (this.vy > 2) {
+            ctx.strokeStyle = `rgba(150, 180, 255, ${this.opacity * this.life * 0.3})`;
+            ctx.lineWidth = this.size * 0.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y - this.vy * 2);
+            ctx.lineTo(this.x, this.y);
+            ctx.stroke();
+        }
+        
+        ctx.restore();
+    }
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+function getTearDuctPositions() {
+    const leftEye = document.getElementById('left-eye');
+    const rightEye = document.getElementById('right-eye');
+    
+    const leftRect = leftEye.getBoundingClientRect();
+    const rightRect = rightEye.getBoundingClientRect();
+    
+    // Tear ducts are at the inner corners (medial canthus)
+    return [
+        { x: leftRect.right - leftRect.width * 0.15, y: leftRect.top + leftRect.height * 0.5 },
+        { x: rightRect.left + rightRect.width * 0.15, y: rightRect.top + rightRect.height * 0.5 }
+    ];
+}
+
+function spawnTears() {
+    const positions = getTearDuctPositions();
+    
+    // Spawn tears from each eye
+    positions.forEach(pos => {
+        if (Math.random() < 0.3) { // 30% chance per frame
+            tears.push(new Tear(
+                pos.x + (Math.random() - 0.5) * 5,
+                pos.y + (Math.random() - 0.5) * 5
+            ));
+        }
+    });
+}
+
+function animateTears() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Spawn new tears
+    spawnTears();
+    
+    // Update and draw tears
+    for (let i = tears.length - 1; i >= 0; i--) {
+        const tear = tears[i];
+        tear.update();
+        tear.draw();
+        
+        // Remove dead tears or those that fell off screen
+        if (tear.life <= 0 || tear.y > canvas.height) {
+            tears.splice(i, 1);
+        }
+    }
+    
+    requestAnimationFrame(animateTears);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+animateTears();
+
 // Load blink sound
 async function loadBlinkSound() {
     try {
