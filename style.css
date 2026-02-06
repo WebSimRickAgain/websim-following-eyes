@@ -1,0 +1,90 @@
+:root {
+    --eye-size: 120px;
+    --pupil-size: 45px;
+    --eye-bg: #ffffff;
+    --pupil-bg: #1a1a1a;
+    --skin-color: #f0f0f0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--skin-color);
+    overflow: hidden;
+    touch-action: none;
+    font-family: sans-serif;
+}
+
+.container {
+    display: flex;
+    gap: 40px;
+}
+
+.eye {
+    width: var(--eye-size);
+    height: var(--eye-size);
+    background-color: var(--eye-bg);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1), inset 0 0 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.pupil {
+    width: var(--pupil-size);
+    height: var(--pupil-size);
+    background-color: var(--pupil-bg);
+    border-radius: 50%;
+    position: relative;
+    transition: transform 0.05s linear;
+}
+
+/* Pupil highlight */
+.pupil::after {
+    content: '';
+    position: absolute;
+    top: 20%;
+    left: 20%;
+    width: 30%;
+    height: 30%;
+    background-color: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+}
+
+.eyelid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--skin-color);
+    transform: translateY(-100%);
+    z-index: 2;
+}
+
+.eye.blinking .eyelid {
+    animation: blink 0.15s ease-in-out forwards;
+}
+
+@keyframes blink {
+    0% { transform: translateY(-100%); }
+    50% { transform: translateY(0%); }
+    100% { transform: translateY(-100%); }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --eye-size: 80px;
+        --pupil-size: 30px;
+    }
+    .container {
+        gap: 20px;
+    }
+}
