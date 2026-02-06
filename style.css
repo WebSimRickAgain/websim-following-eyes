@@ -78,14 +78,13 @@ body {
 
 .eyelid {
     position: absolute;
-    top: 0;
+    top: -100%;
     left: 0;
     width: 100%;
     height: 100%;
     background-color: var(--skin-color);
-    transform: translateY(0%);
     z-index: 2;
-    transition: transform 0.3s ease-out;
+    transition: top 0.3s ease-out;
     border-bottom: 2px solid rgba(0,0,0,0.1);
 }
 
@@ -102,18 +101,18 @@ body {
 }
 
 @keyframes blink {
-    0%, 100% { transform: translateY(0%); }
-    50% { transform: translateY(100%); }
+    0%, 100% { top: -100%; }
+    50% { top: 0%; }
 }
 
 @keyframes slow-blink {
-    0%, 100% { transform: translateY(0%); }
-    50% { transform: translateY(100%); }
+    0%, 100% { top: -100%; }
+    50% { top: 0%; }
 }
 
 @keyframes squint {
-    0%, 100% { transform: translateY(0%); }
-    50% { transform: translateY(60%); }
+    0%, 100% { top: -100%; }
+    50% { top: -40%; }
 }
 
 .mouth {

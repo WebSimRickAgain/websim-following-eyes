@@ -10,11 +10,11 @@ let mouseX = window.innerWidth / 2;
 let mouseY = window.innerHeight / 2;
 
 const expressions = {
-    neutral: { eyelidHeight: 0, mouthShape: 'small', mouthCurve: 0 },
-    happy: { eyelidHeight: 30, mouthShape: 'wide', mouthCurve: 30 },
-    surprised: { eyelidHeight: -20, mouthShape: 'circle', mouthCurve: 0 },
-    sleepy: { eyelidHeight: 50, mouthShape: 'small', mouthCurve: -10 },
-    curious: { eyelidHeight: 10, mouthShape: 'small', mouthCurve: 5 }
+    neutral: { eyelidHeight: -100, mouthShape: 'small', mouthCurve: 0 },
+    happy: { eyelidHeight: -70, mouthShape: 'wide', mouthCurve: 30 },
+    surprised: { eyelidHeight: -120, mouthShape: 'circle', mouthCurve: 0 },
+    sleepy: { eyelidHeight: -50, mouthShape: 'small', mouthCurve: -10 },
+    curious: { eyelidHeight: -90, mouthShape: 'small', mouthCurve: 5 }
 };
 
 function setExpression(expr) {
@@ -24,7 +24,7 @@ function setExpression(expr) {
     // Update eyelids
     eyes.forEach(eye => {
         const eyelid = eye.querySelector('.eyelid');
-        eyelid.style.transform = `translateY(${settings.eyelidHeight}%)`;
+        eyelid.style.top = `${settings.eyelidHeight}%`;
     });
     
     // Update mouth
